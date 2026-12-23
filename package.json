@@ -1,0 +1,13 @@
+{
+  "name": "portas-abertas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Página que lista as portas TCP abertas do host com links clicáveis",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

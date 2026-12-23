@@ -1,0 +1,26 @@
+services:
+  portas-abertas:
+    build: .
+    container_name: portas-abertas
+    ports:
+      - "20000:20000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # host varrido por padrão; host.docker.internal = a máquina onde o Docker roda
+      SCAN_HOST: host.docker.internal
+      # intervalo de portas (ex.: "1-65535" ou "3000,8080,9000-9100")
+      SCAN_PORTS: 1-65535
+    restart: unless-stopped
+
+# Sobre network_mode: host
+# -----------------------
+# Em host LINUX, `network_mode: host` funciona de verdade: o container compartilha
+# a pilha de rede do host e varrer 127.0.0.1 enxerga TUDO, inclusive serviços
+# ligados só ao loopback. Nesse caso use docker-compose.host.yml (sem `ports:`).
+#
+# No macOS (Docker Desktop/colima) host mode NÃO é o macOS: o "host" é a VM Linux
+# do Docker. Medido em 2026-12-23: hostname interno = colima, eth0 = 192.168.5.1,
+# e os serviços do Mac ligados ao loopback (4747, 11434, 49374) NÃO respondem;
+# só portas publicadas pelo Docker na VM aparecem. host.docker.internal continua
+# funcionando. Por isso no macOS mantenha este arquivo (bridge + host.docker.internal).

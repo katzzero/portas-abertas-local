@@ -1,0 +1,15 @@
+# Alternativa para hosts LINUX apenas.
+# No macOS isso NÃO entrega o namespace de rede do macOS (cai na VM do Docker) —
+# veja os comentários em docker-compose.yml.
+#
+# Uso: docker-compose -f docker-compose.host.yml up --build -d
+services:
+  portas-abertas:
+    build: .
+    container_name: portas-abertas
+    network_mode: host
+    environment:
+      # em host mode, 127.0.0.1 é o próprio host
+      SCAN_HOST: 127.0.0.1
+      SCAN_PORTS: 1-65535
+    restart: unless-stopped

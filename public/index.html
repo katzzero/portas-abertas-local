@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portas abertas</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #3fb950;
+      --accent: #58a6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    main { width: 100%; max-width: 860px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+    h1 .dot { color: var(--green); }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    select, input[type="text"] {
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      min-width: 0;
+    }
+    select { flex: 0 1 auto; max-width: 100%; }
+    input[type="text"] { flex: 1 1 220px; }
+    select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .meta { color: var(--muted); font-size: 13px; margin: 0 0 24px; }
+    .meta code { color: var(--text); }
+    button {
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover:not(:disabled) { background: #30363d; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px 16px; }
+    thead th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+    tbody tr + tr td { border-top: 1px solid var(--border); }
+    td.port {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 16px;
+      width: 110px;
+      white-space: nowrap;
+    }
+    td.port .num { color: var(--accent); font-weight: 700; }
+    td.service { color: var(--muted); overflow-wrap: anywhere; }
+    td.service .title { color: var(--text); }
+    td.service .status { font-size: 12px; }
+    td.action { width: 120px; text-align: right; white-space: nowrap; }
+    a.open {
+      display: inline-block;
+      color: var(--accent);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 14px;
+    }
+    a.open:hover { background: #1f6feb22; border-color: var(--accent); }
+    .state {
+      padding: 48px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .spinner {
+      width: 22px;
+      height: 22px;
+      margin: 0 auto 14px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-right: 8px;
+      vertical-align: 1px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.http { color: var(--green); border-color: #3fb95055; background: #3fb95012; }
+    .badge.https { color: #d2a8ff; border-color: #d2a8ff55; background: #d2a8ff12; }
+    .badge.tcp { color: var(--muted); }
+    footer { margin-top: 20px; color: var(--muted); font-size: 12px; }
+    footer code { color: var(--text); }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Portas abertas <span class="dot">●</span></h1>
+    <button id="refresh" type="button">Varrer</button>
+  </header>
+
+  <div class="controls">
+    <select id="target-select" aria-label="Alvos descobertos"></select>
+    <input id="target-input" type="text" inputmode="decimal" spellcheck="false"
+           placeholder="ou digite um IP interno (ex.: 192.168.1.10)" />
+  </div>
+
+  <p class="meta" id="meta">Descobrindo alvos…</p>
+
+  <div class="panel" id="panel">
+    <div class="state">
+      <div class="spinner"></div>
+      Varredura em andamento (pode levar alguns segundos na primeira vez)…
+    </div>
+  </div>
+
+  <footer>
+    Varredura TCP feita de dentro do container. Alvos descobertos: máquina do Docker
+    (<code>host.docker.internal</code>), loopback e IPs ativos na rede local do container.
+    Serviços ligados apenas ao loopback do host podem não aparecer, dependendo da versão do Docker Desktop.
+  </footer>
+</main>
+
+<script>
+  const panel = document.getElementById('panel');
+  const meta = document.getElementById('meta');
+  const refreshBtn = document.getElementById('refresh');
+  const select = document.getElementById('target-select');
+  const input = document.getElementById('target-input');
+  let busy = false;
+
+  function fmtDuration(ms) {
+    if (ms < 1000) return ms + ' ms';
+    return (ms / 1000).toFixed(1).replace('.', ',') + ' s';
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function render(data) {
+    const when = new Date(data.scannedAt).toLocaleTimeString('pt-BR');
+    meta.replaceChildren();
+    meta.append('alvo ');
+    meta.appendChild(el('code', null, data.host));
+    meta.append(
+      ' · ' + data.scannedPorts.toLocaleString('pt-BR') + ' portas varridas em ' +
+      fmtDuration(data.durationMs) + ' · último scan às ' + when +
+      (data.cached ? ' · resultado em cache' : '')
+    );
+
+    panel.replaceChildren();
+
+    if (!data.openPorts.length) {
+      panel.appendChild(el('div', 'state', 'Nenhuma porta TCP aberta foi encontrada em ' + data.host + '.'));
+      return;
+    }
+
+    const table = el('table');
+    const thead = el('thead');
+    const headRow = el('tr');
+    ['Porta', 'Serviço', ''].forEach((label) => headRow.appendChild(el('th', null, label)));
+    thead.appendChild(headRow);
+    const tbody = el('tbody');
+
+    for (const item of data.openPorts) {
+      const tr = el('tr');
+
+      const tdPort = el('td', 'port');
+      tdPort.appendChild(el('span', 'num', String(item.port)));
+
+      const tdService = el('td', 'service');
+      const scheme = item.scheme || 'http';
+      if (item.scheme) {
+        tdService.appendChild(el('span', 'badge ' + scheme, scheme));
+      } else {
+        tdService.appendChild(el('span', 'badge tcp', 'tcp'));
+      }
+      if (item.title) {
+        tdService.appendChild(el('span', 'title', item.title));
+      } else if (item.status) {
+        tdService.appendChild(el('span', 'title', 'respondeu HTTP sem título'));
+      } else {
+        tdService.appendChild(el('span', 'title', 'serviço não-HTTP (ou sem resposta HTTP)'));
+      }
+      if (item.status) {
+        tdService.appendChild(document.createTextNode(' '));
+        tdService.appendChild(el('span', 'status', '· HTTP ' + item.status));
+      }
+
+      const tdAction = el('td', 'action');
+      const link = el('a', 'open', 'abrir ↗');
+      link.href = scheme + '://' + location.hostname + ':' + item.port + '/';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      tdAction.appendChild(link);
+
+      tr.append(tdPort, tdService, tdAction);
+      tbody.appendChild(tr);
+    }
+
+    table.append(thead, tbody);
+    panel.appendChild(table);
+  }
+
+  function renderError(message) {
+    meta.textContent = 'Falha na varredura';
+    panel.replaceChildren(el('div', 'state', 'Erro: ' + message));
+  }
+
+  async function loadTargets() {
+    const res = await fetch('/api/targets', { cache: 'no-store' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    select.replaceChildren();
+    for (const target of data.targets) {
+      const option = document.createElement('option');
+      option.value = target.host;
+      option.textContent = target.host + '  —  ' + target.label;
+      select.appendChild(option);
+    }
+  }
+
+  async function scan(host, force) {
+    if (busy) return;
+    busy = true;
+    refreshBtn.disabled = true;
+    if (force) {
+      panel.replaceChildren();
+      const state = el('div', 'state');
+      state.appendChild(el('div', 'spinner'));
+      state.appendChild(document.createTextNode('Varrendo ' + (host || '') + '…'));
+      panel.appendChild(state);
+    }
+    try {
+      const params = new URLSearchParams();
+      if (host) params.set('host', host);
+      if (force) params.set('refresh', '1');
+      const res = await fetch('/api/scan?' + params.toString(), { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || res.statusText);
+      render(data);
+    } catch (err) {
+      renderError(err.message || String(err));
+    } finally {
+      busy = false;
+      refreshBtn.disabled = false;
+    }
+  }
+
+  refreshBtn.addEventListener('click', () => {
+    const host = input.value.trim() || select.value;
+    scan(host, true);
+  });
+
+  select.addEventListener('change', () => {
+    input.value = '';
+    scan(select.value, true);
+  });
+
+  (async () => {
+    try {
+      await loadTargets();
+      await scan(select.value, true);
+    } catch (err) {
+      renderError(err.message || String(err));
+    }
+  })();
+</script>
+</body>
+</html>
