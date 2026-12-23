@@ -1,6 +1,9 @@
 services:
   portas-abertas:
-    build: .
+    # imagem publicada pelo GitHub Actions no GHCR
+    # (repo privado => precisa de `docker login ghcr.io` antes do pull;
+    #  para buildar localmente, troque por `build: .`)
+    image: ghcr.io/katzzero/portas-abertas-local:latest
     container_name: portas-abertas
     ports:
       - "20000:20000"

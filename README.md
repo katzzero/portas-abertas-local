@@ -14,7 +14,7 @@ Nada é hardcoded: o alvo é escolhido na própria página e a varredura é feit
 ## Como rodar
 
 ```bash
-docker-compose up --build -d
+docker-compose up -d
 ```
 
 Abra: <http://localhost:20000>
@@ -25,7 +25,19 @@ Para parar:
 docker-compose down
 ```
 
-> Em máquinas com o plugin novo: `docker compose up --build -d` funciona igual.
+> Em máquinas com o plugin novo: `docker compose up -d` funciona igual.
+
+### Build local (em vez da imagem publicada)
+
+A imagem é publicada no GitHub Container Registry pelo workflow `.github/workflows/docker-publish.yml`:
+`ghcr.io/katzzero/portas-abertas-local` (tags `latest`, `vX.Y.Z` e `sha-<commit>`).
+
+Com repo privado, faça login antes do pull (token do gh serve):
+```bash
+gh auth token | docker login ghcr.io -u katzzero --password-stdin
+```
+Ou builde localmente: troque `image:` por `build: .` no `docker-compose.yml` e rode `docker-compose up --build -d`.
+
 
 ## Configuração (variáveis de ambiente)
 
@@ -57,3 +69,8 @@ docker-compose down
 - O IP do Mac na LAN não é descobrível de dentro do container em bridge mode; digite o IP no campo de texto se quiser varrê-lo.
 - Portas bloqueadas pelo navegador (ex.: 6000, 6665-6669) podem ter links que o navegador recusa abrir.
 - O link abre em `http` por padrão; para serviços HTTPS o navegador faz o upgrade se você trocar o esquema.
+
+## Licença
+
+MIT — veja [LICENSE](LICENSE).
+
